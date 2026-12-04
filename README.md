@@ -206,4 +206,50 @@ cd crediya-autenticacion
 
 ## Evidencias
 
-Las capturas de Postman, base de datos y pruebas están en la carpeta [`evidencias/`](evidencias/).
+Pruebas hechas en Postman contra el microservicio corriendo en Docker (`docker compose up -d`).
+Las imágenes están en la carpeta [`evidencias/`](evidencias/).
+
+### 1. Registro exitoso de un usuario: `POST /api/v1/usuarios` → 201 Created
+
+Se registra con todos sus datos; al no enviar `idRol` queda con el rol `CLIENTE` (3).
+
+![Registro exitoso](evidencias/01-post-registro-201.png)
+
+### 2. Correo ya registrado → 409 Conflict
+
+Criterio: el correo no puede estar registrado por otro solicitante.
+
+![Correo repetido](evidencias/02-post-correo-repetido-409.png)
+
+### 3. Campo obligatorio vacío → 400 Bad Request
+
+Criterio: `nombre`, `apellido`, `email` y `salarioBase` no pueden ser nulos ni vacíos.
+
+![Email vacío](evidencias/03-post-email-vacio-400.png)
+
+### 4. Salario no numérico → 400 Bad Request
+
+Criterio: el salario base debe ser un valor numérico. La excepción de Jackson se maneja y el cliente
+recibe un mensaje claro en lugar de un error interno.
+
+![Salario no numérico](evidencias/04-post-salario-no-numerico-400.png)
+
+### 5. Consulta de usuarios: `GET /api/v1/usuarios` → 200 OK
+
+![Lista de usuarios](evidencias/05-get-lista-usuarios-200.png)
+
+### 6. Usuario inexistente: `GET /api/v1/usuarios/{id}` → 404 Not Found
+
+![Usuario no existe](evidencias/06-get-usuario-no-existe-404.png)
+
+### 7. Datos guardados permanentemente en PostgreSQL
+
+Criterio: la información del solicitante queda guardada en la base de datos (tabla `usuario` unida con `rol`).
+
+![Tabla usuario](evidencias/07-base-de-datos-tabla-usuario.png)
+
+### 8. Validación de la arquitectura y pruebas → BUILD SUCCESSFUL
+
+El plugin valida la estructura de capas (`validateStructure`: *The project is valid*) y pasan todas las pruebas.
+
+![Build exitoso](evidencias/08-pruebas-build-successful.png)
