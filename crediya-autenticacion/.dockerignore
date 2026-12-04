@@ -1,0 +1,3 @@
+# Solo se necesita el jar de app-service para la imagen
+*
+!applications/app-service/build/libs/crediya-autenticacion-ms.jar

@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: crediya-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crediya_autenticacion
+      POSTGRES_USER: ${POSTGRES_USER:-crediya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crediya}
+    ports:
+      - "5432:5432"
+    volumes:
+      - crediya-pgdata:/var/lib/postgresql/data
+      # Solo se ejecuta la primera vez que se crea el volumen
+      - ./crediya-autenticacion/deployment/db/init.sql:/docker-entrypoint-initdb.d/01-autenticacion.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Antes de construir la imagen: cd crediya-autenticacion && ./gradlew build
+  crediya-autenticacion:
+    build:
+      context: ./crediya-autenticacion
+      dockerfile: deployment/Dockerfile
+    image: crediya-autenticacion-ms:latest
+    container_name: crediya-autenticacion
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/crediya_autenticacion
+      DB_USERNAME: ${POSTGRES_USER:-crediya}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-crediya}
+    ports:
+      - "8080:8080"
+
+volumes:
+  crediya-pgdata:
