@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "CrediYa - Autenticación (HU 1)",
+    "description": "Pruebas de POST /api/v1/usuarios. Levanta antes la base (docker compose up -d) y la app (./gradlew bootRun).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Listar usuarios (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuarios"
+      }
+    },
+    {
+      "name": "Obtener usuario por id (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuarios/1"
+      }
+    },
+    {
+      "name": "Obtener usuario inexistente (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuarios/9999"
+      }
+    },
+    {
+      "name": "1. Registrar usuario válido (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Ramírez\",\n  \"email\": \"carlos.ramirez@correo.com\",\n  \"documentoIdentidad\": \"1098765432\",\n  \"telefono\": \"3109876543\",\n  \"fechaNacimiento\": \"1990-08-15\",\n  \"direccion\": \"Carrera 45 # 12-34\",\n  \"salarioBase\": 4200000\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Registrar con rol ASESOR (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"María\",\n  \"apellido\": \"López\",\n  \"email\": \"maria.lopez@correo.com\",\n  \"idRol\": 2,\n  \"salarioBase\": 6000000\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Correo ya registrado (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Otro\",\n  \"apellido\": \"Usuario\",\n  \"email\": \"carlos.ramirez@correo.com\",\n  \"salarioBase\": 1000000\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Campos obligatorios vacíos (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"apellido\": \" \"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Email inválido y salario fuera de rango (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Díaz\",\n  \"email\": \"pedro-correo.com\",\n  \"salarioBase\": 20000000\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Salario no numérico (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Díaz\",\n  \"email\": \"pedro@correo.com\",\n  \"salarioBase\": \"mucho\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Rol inexistente (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Díaz\",\n  \"email\": \"pedro@correo.com\",\n  \"idRol\": 99,\n  \"salarioBase\": 1500000\n}"
+        }
+      }
+    },
+    {
+      "name": "Health check (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/health"
+      }
+    }
+  ]
+}
